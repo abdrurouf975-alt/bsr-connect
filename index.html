@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BSR Blok 9 Connect</title>
+    <!-- Google Fonts & Phosphor Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* CSS VARIABLES & RESET */
+        :root {
+            --primary: #0ea5e9; /* Sky Blue */
+            --primary-dark: #0284c7;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --light-gray: #f1f5f9;
+            --white: #ffffff;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--light-gray); color: var(--dark); -webkit-tap-highlight-color: transparent; }
+
+        /* UTILITIES */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; } .mb-2 { margin-bottom: 1rem; }
+        
+        /* COMPONENTS */
+        .btn {
+            display: inline-block; width: 100%; padding: 12px; border: none; border-radius: var(--radius);
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; text-align: center;
+        }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:active { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: var(--white); }
+        .btn-danger:active { background: #dc2626; }
+        
+        .card { background: var(--white); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+        
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; color: var(--gray); }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: var(--radius); font-size: 1rem; outline: none;
+        }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: var(--primary); }
+
+        .badge { padding: 4px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; color: white; display: inline-block;}
+        .badge-baru { background: var(--primary); }
+        .badge-diproses { background: var(--warning); }
+        .badge-selesai, .badge-lunas { background: var(--success); }
+        .badge-ditolak, .badge-belum_lunas { background: var(--danger); }
+
+        /* LAYOUTS */
+        #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { width: 100%; max-width: 400px; }
+        
+        #app-view { padding-bottom: 80px; /* Space for bottom nav */ }
+        .header { background: var(--primary); color: white; padding: 20px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .header h1 { font-size: 1.25rem; font-weight: 600; }
+        .header p { font-size: 0.9rem; opacity: 0.9; margin-top: 4px; }
+        
+        .content { padding: 20px; max-width: 600px; margin: 0 auto; }
+
+        /* DASHBOARD STATS */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: -30px; padding: 0 20px; max-width: 600px; margin-left: auto; margin-right: auto;}
+        .stat-card { background: white; padding: 16px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
+        .stat-card h3 { font-size: 2rem; color: var(--primary); margin-bottom: 4px; }
+        .stat-card p { font-size: 0.8rem; color: var(--gray); font-weight: 500;}
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-around; padding: 12px 0; z-index: 1000;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; color: var(--gray); font-size: 0.75rem; text-decoration: none; cursor: pointer;
+        }
+        .nav-item i { font-size: 1.5rem; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+        .nav-item.emergency { color: var(--danger); }
+
+        /* PANIC BUTTON */
+        .btn-panic-huge {
+            width: 200px; height: 200px; border-radius: 50%; background: var(--danger); color: white;
+            border: 8px solid #fca5a5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            margin: 40px auto; font-size: 1.5rem; font-weight: bold; cursor: pointer; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* LOADER OVERLAY */
+        #loader {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.8);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
+        }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader" class="hidden">
+        <div class="spinner"></div>
+        <p class="mt-2" style="font-weight: 500; color: var(--gray);">Memproses...</p>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="login-view">
+        <div class="login-box card">
+            <div class="text-center mb-2">
+                <i class="ph-fill ph-buildings" style="font-size: 3rem; color: var(--primary);"></i>
+                <h2 style="margin-top: 8px;">BSR Blok 9 Connect</h2>
+                <p style="color: var(--gray); font-size: 0.9rem;">Manajemen Lingkungan Pintar</p>
+            </div>
+            <form id="form-login">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Masukkan username">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Masukkan password">
+                </div>
+                <button type="submit" class="btn btn-primary">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <div id="app-view" class="hidden">
+        <!-- HEADER -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 id="user-name">Nama Warga</h1>
+                    <p id="user-role">Role: Warga</p>
+                </div>
+                <i class="ph ph-sign-out" style="font-size: 1.5rem; cursor: pointer;" onclick="logout()"></i>
+            </div>
+        </div>
+
+        <!-- VIEWS CONTENT -->
+        <div class="content">
+            
+            <!-- DASHBOARD SECTION -->
+            <div id="view-home" class="view-section">
+                <div class="stats-grid" id="dashboard-stats" style="margin-bottom: 20px;">
+                    <!-- Injected by JS -->
+                </div>
+                <h3 class="mb-2">Menu Cepat</h3>
+                <div class="card" onclick="navigate('lapor')" style="cursor:pointer; display: flex; align-items: center; gap: 12px;">
+                    <div style="background: #e0f2fe; padding: 12px; border-radius: 50%;"><i class="ph ph-megaphone" style="color: var(--primary); font-size: 1.5rem;"></i></div>
+                    <div><h4 style="margin: 0;">Buat Laporan Baru</h4><p style="font-size: 0.8rem; color: var(--gray); margin: 0;">Infrastruktur, keamanan, dll.</p></div>
+                </div>
+                <div class="card" onclick="navigate('iuran')" style="cursor:pointer; display: flex; align-items: center; gap: 12px;">
+                    <div style="background: #fef3c7; padding: 12px; border-radius: 50%;"><i class="ph ph-wallet" style="color: var(--warning); font-size: 1.5rem;"></i></div>
+                    <div><h4 style="margin: 0;">Cek Iuran Bulanan</h4><p style="font-size: 0.8rem; color: var(--gray); margin: 0;">Lihat tagihan dan bayar.</p></div>
+                </div>
+            </div>
+
+            <!-- LAPORAN SECTION -->
+            <div id="view-lapor" class="view-section hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2>Daftar Laporan</h2>
+                    <button class="btn btn-primary" style="width: auto; padding: 8px 16px;" onclick="showFormLaporan()">+ Lapor</button>
+                </div>
+                
+                <!-- Form Buat Laporan -->
+                <div id="form-laporan-container" class="card hidden">
+                    <h3 class="mb-2">Buat Laporan</h3>
+                    <form id="form-laporan">
+                        <div class="input-group">
+                            <label>Judul Laporan</label>
+                            <input type="text" id="laporan-judul" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Kategori</label>
+                            <select id="laporan-kategori">
+                                <option value="Infrastruktur">Infrastruktur (Jalan, Lampu)</option>
+                                <option value="Keamanan">Keamanan</option>
+                                <option value="Kebersihan">Kebersihan</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Deskripsi Detail</label>
+                            <textarea id="laporan-deskripsi" rows="3" required></textarea>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn" style="background: var(--light-gray); color: var(--dark);" onclick="hideFormLaporan()">Batal</button>
+                            <button type="submit" class="btn btn-primary">Kirim Laporan</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="list-laporan">
+                    <!-- Data diinject oleh JS -->
+                    <p class="text-center mt-2">Memuat data...</p>
+                </div>
+            </div>
+
+            <!-- IURAN SECTION -->
+            <div id="view-iuran" class="view-section hidden">
+                <h2 class="mb-2">Informasi Iuran</h2>
+                <div id="list-iuran">
+                    <!-- Data diinject oleh JS -->
+                </div>
+            </div>
+
+            <!-- NOTIFIKASI SECTION -->
+            <div id="view-notif" class="view-section hidden">
+                <h2 class="mb-2">Notifikasi</h2>
+                <div id="list-notif">
+                    <!-- Data diinject oleh JS -->
+                </div>
+            </div>
+
+            <!-- PANIC BUTTON SECTION -->
+            <div id="view-darurat" class="view-section hidden text-center">
+                <h2 style="color: var(--danger);">Keadaan Darurat</h2>
+                <p style="color: var(--gray); margin-top: 8px; font-size: 0.9rem;">
+                    Tekan tombol di bawah ini jika Anda mengalami kondisi darurat. Lokasi Anda akan dikirim ke Pengurus/Keamanan.
+                </p>
+                <div class="btn-panic-huge" onclick="triggerPanic()">
+                    <i class="ph-fill ph-warning" style="font-size: 3rem;"></i>
+                    <span style="margin-top: 8px;">PANIC</span>
+                    <span style="font-size: 1rem;">BUTTON</span>
+                </div>
+                <p id="panic-status" style="font-weight: 500; color: var(--danger);"></p>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="navigate('home')" id="nav-home">
+                <i class="ph-fill ph-house"></i><span>Home</span>
+            </div>
+            <div class="nav-item" onclick="navigate('lapor')" id="nav-lapor">
+                <i class="ph-fill ph-megaphone"></i><span>Lapor</span>
+            </div>
+            <div class="nav-item emergency" onclick="navigate('darurat')" id="nav-darurat">
+                <i class="ph-fill ph-warning-circle"></i><span>Darurat</span>
+            </div>
+            <div class="nav-item" onclick="navigate('iuran')" id="nav-iuran">
+                <i class="ph-fill ph-wallet"></i><span>Iuran</span>
+            </div>
+            <div class="nav-item" onclick="navigate('notif')" id="nav-notif">
+                <i class="ph-fill ph-bell"></i><span>Notif</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        // GANTI STRING DI BAWAH DENGAN URL DEPLOY GOOGLE APPS SCRIPT ANDA!
+        const API_URL = "https://script.google.com/macros/s/AKfycbz0lW8o_VFnFMqhwEsp3zHMryfq5v_zrnj8thpu553DSemqmGUHjzZHvYh2YcafbTJDOQ/exec"; 
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentUser = null;
+        let currentToken = null;
+
+        // ==========================================
+        // UTILITIES & API CALLER
+        // ==========================================
+        function showLoader() { document.getElementById('loader').classList.remove('hidden'); }
+        function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
+
+        async function apiCall(action, payload = {}) {
+            if(API_URL === "ISI_DENGAN_URL_WEB_APP_APPS_SCRIPT") {
+                alert("ERROR: Setup belum selesai! Masukkan API_URL Google Apps Script ke dalam kode HTML.");
+                return null;
+            }
+
+            try {
+                showLoader();
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    // Gunakan text/plain untuk menghindari masalah CORS Preflight bawaan browser ke GAS
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, 
+                    body: JSON.stringify({
+                        action: action,
+                        token: currentToken,
+                        payload: payload
+                    })
+                });
+                
+                const result = await response.json();
+                hideLoader();
+                
+                if (result.status === 'success') {
+                    return result.data;
+                } else {
+                    alert("Error: " + result.message);
+                    if(result.message.includes("kadaluarsa") || result.message.includes("tidak valid")) logout();
+                    return null;
+                }
+            } catch (error) {
+                hideLoader();
+                alert("Koneksi gagal. Pastikan URL API benar dan internet terhubung.");
+                console.error(error);
+                return null;
+            }
+        }
+
+        // ==========================================
+        // AUTHENTICATION
+        // ==========================================
+        function checkLoginStatus() {
+            const storedUser = localStorage.getItem('bsr_user');
+            const storedToken = localStorage.getItem('bsr_token');
+            
+            if (storedUser && storedToken) {
+                currentUser = JSON.parse(storedUser);
+                currentToken = storedToken;
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            
+            const data = await apiCall('login', { username: u, password: p });
+            if (data) {
+                localStorage.setItem('bsr_token', data.token);
+                localStorage.setItem('bsr_user', JSON.stringify(data.user));
+                currentUser = data.user;
+                currentToken = data.token;
+                document.getElementById('form-login').reset();
+                showApp();
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('bsr_token');
+            localStorage.removeItem('bsr_user');
+            currentUser = null;
+            currentToken = null;
+            showLogin();
+        }
+
+        // ==========================================
+        // UI NAVIGATION
+        // ==========================================
+        function showLogin() {
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('app-view').classList.add('hidden');
+        }
+
+        function showApp() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            
+            document.getElementById('user-name').innerText = currentUser.nama;
+            
+            // Format role text
+            let roleText = "Warga";
+            if(currentUser.role === 'pengurus') roleText = "Pengurus";
+            if(currentUser.role === 'ketua_rt') roleText = "Ketua RT";
+            document.getElementById('user-role').innerText = `Role: ${roleText}`;
+
+            navigate('home'); // Load dashboard
+        }
+
+        function navigate(viewName) {
+            // Sembunyikan semua section
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Hapus status active di nav
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            // Tampilkan yang dipilih
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            document.getElementById(`nav-${viewName}`).classList.add('active');
+
+            // Load data sesuai view
+            if (viewName === 'home') loadDashboard();
+            if (viewName === 'lapor') loadLaporan();
+            if (viewName === 'iuran') loadIuran();
+            if (viewName === 'notif') loadNotif();
+        }
+
+        // ==========================================
+        // FEATURE: DASHBOARD
+        // ==========================================
+        async function loadDashboard() {
+            const data = await apiCall('getDashboard');
+            if (!data) return;
+
+            document.getElementById('dashboard-stats').innerHTML = `
+                <div class="stat-card">
+                    <h3>${data.statistik.laporan}</h3>
+                    <p>Laporan Aktif</p>
+                </div>
+                <div class="stat-card" style="${data.statistik.iuran_belum_lunas > 0 ? 'border: 1px solid var(--danger);' : ''}">
+                    <h3 style="color: ${data.statistik.iuran_belum_lunas > 0 ? 'var(--danger)' : 'var(--primary)'}">${data.statistik.iuran_belum_lunas}</h3>
+                    <p>Iuran Tertunggak</p>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // FEATURE: LAPORAN
+        // ==========================================
+        function showFormLaporan() {
+            document.getElementById('form-laporan-container').classList.remove('hidden');
+            document.getElementById('list-laporan').classList.add('hidden');
+        }
+        function hideFormLaporan() {
+            document.getElementById('form-laporan-container').classList.add('hidden');
+            document.getElementById('list-laporan').classList.remove('hidden');
+            document.getElementById('form-laporan').reset();
+        }
+
+        document.getElementById('form-laporan').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const judul = document.getElementById('laporan-judul').value;
+            const kategori = document.getElementById('laporan-kategori').value;
+            const deskripsi = document.getElementById('laporan-deskripsi').value;
+
+            const res = await apiCall('createLaporan', { judul, kategori, deskripsi });
+            if (res) {
+                alert("Laporan berhasil dikirim!");
+                hideFormLaporan();
+                loadLaporan();
+            }
+        });
+
+        async function loadLaporan() {
+            const data = await apiCall('getLaporan');
+            if (!data) return;
+
+            const container = document.getElementById('list-laporan');
+            if (data.length === 0) {
+                container.innerHTML = `<p class="text-center mt-2" style="color: var(--gray);">Belum ada laporan.</p>`;
+                return;
+            }
+
+            container.innerHTML = data.reverse().map(l => `
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                        <span class="badge badge-${l.status}">${l.status.toUpperCase()}</span>
+                        <span style="font-size: 0.8rem; color: var(--gray);">${new Date(l.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <h4 style="margin-bottom: 4px;">${l.judul}</h4>
+                    <p style="font-size: 0.9rem; color: var(--gray); margin-bottom: 8px;">${l.deskripsi}</p>
+                    
+                    ${(currentUser.role === 'pengurus' || currentUser.role === 'ketua_rt') ? `
+                        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 12px 0;">
+                        <div style="display:flex; gap: 8px; align-items: center;">
+                            <span style="font-size: 0.8rem;">Ubah Status:</span>
+                            <select onchange="updateStatusLaporan('${l.laporan_id}', this.value)" style="padding: 4px; font-size:0.8rem; border-radius: 4px;">
+                                <option value="baru" ${l.status==='baru'?'selected':''}>Baru</option>
+                                <option value="diproses" ${l.status==='diproses'?'selected':''}>Diproses</option>
+                                <option value="selesai" ${l.status==='selesai'?'selected':''}>Selesai</option>
+                                <option value="ditolak" ${l.status==='ditolak'?'selected':''}>Ditolak</option>
+                            </select>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function updateStatusLaporan(id, newStatus) {
+            const res = await apiCall('updateLaporanStatus', { laporan_id: id, status: newStatus });
+            if (res) loadLaporan();
+        }
+
+        // ==========================================
+        // FEATURE: IURAN
+        // ==========================================
+        async function loadIuran() {
+            const data = await apiCall('getIuran');
+            if (!data) return;
+
+            const container = document.getElementById('list-iuran');
+            if (data.length === 0) {
+                container.innerHTML = `<p class="text-center mt-2" style="color: var(--gray);">Belum ada data iuran.</p>`;
+                return;
+            }
+
+            container.innerHTML = data.map(i => `
+                <div class="card" style="border-left: 4px solid ${i.status === 'lunas' ? 'var(--success)' : 'var(--danger)'}">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h4 style="margin-bottom: 4px;">Bulan ${i.bulan} ${i.tahun}</h4>
+                            <p style="font-size: 1.1rem; font-weight: bold;">Rp ${Number(i.nominal).toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="text-center">
+                            <span class="badge badge-${i.status}" style="margin-bottom:8px; display:block;">${i.status.toUpperCase()}</span>
+                            ${i.status === 'belum_lunas' && currentUser.role === 'warga' ? 
+                                `<button class="btn btn-primary" style="padding: 6px 12px; font-size:0.8rem;" onclick="bayarIuran('${i.iuran_id}', '${i.nominal}')">Bayar</button>` 
+                                : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function bayarIuran(iuran_id, nominal) {
+            const metode = prompt("Masukkan metode pembayaran (Transfer BCA/Mandiri/Tunai):", "Transfer BCA");
+            if (!metode) return;
+
+            // MVP: Dianggap langsung lunas tanpa upload foto. 
+            // Untuk fitur asli, gunakan form upload foto ke Drive.
+            const res = await apiCall('bayarIuran', {
+                iuran_id: iuran_id,
+                metode: metode,
+                nominal: nominal
+            });
+
+            if (res) {
+                alert("Pembayaran berhasil disubmit!");
+                loadIuran();
+            }
+        }
+
+        // ==========================================
+        // FEATURE: NOTIFIKASI
+        // ==========================================
+        async function loadNotif() {
+            const data = await apiCall('getNotifikasi');
+            if (!data) return;
+
+            const container = document.getElementById('list-notif');
+            if (data.length === 0) {
+                container.innerHTML = `<p class="text-center mt-2" style="color: var(--gray);">Tidak ada notifikasi.</p>`;
+                return;
+            }
+
+            container.innerHTML = data.map(n => `
+                <div class="card" style="${n.is_read ? 'opacity: 0.7;' : 'border-left: 4px solid var(--primary);'}" 
+                     onclick="${!n.is_read ? `markNotifRead('${n.notif_id}')` : ''}">
+                    <h4 style="margin-bottom: 4px;">${n.judul}</h4>
+                    <p style="font-size: 0.9rem; color: var(--gray);">${n.isi}</p>
+                    <p style="font-size: 0.75rem; color: var(--gray); margin-top: 8px; text-align: right;">${new Date(n.created_at).toLocaleString('id-ID')}</p>
+                </div>
+            `).join('');
+        }
+
+        async function markNotifRead(id) {
+            await apiCall('markNotifRead', { notif_id: id });
+            loadNotif(); // Reload
+        }
+
+        // ==========================================
+        // FEATURE: PANIC BUTTON (GPS)
+        // ==========================================
+        function triggerPanic() {
+            const statusText = document.getElementById('panic-status');
+            
+            if (confirm("PERHATIAN: Apakah Anda yakin ini adalah keadaan darurat? Ini akan mengirim notifikasi ke pengurus.")) {
+                statusText.innerText = "Mendapatkan lokasi...";
+                
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        async (position) => {
+                            statusText.innerText = "Mengirim sinyal...";
+                            const lat = position.coords.latitude;
+                            const lon = position.coords.longitude;
+                            
+                            const res = await apiCall('panicButton', {
+                                latitude: lat,
+                                longitude: lon
+                            });
+
+                            if (res) {
+                                statusText.innerText = "Sinyal Terkirim! Bantuan sedang dikoordinasikan.";
+                                statusText.style.color = "var(--success)";
+                                setTimeout(() => { statusText.innerText = ""; statusText.style.color = "var(--danger)"; }, 5000);
+                            } else {
+                                statusText.innerText = "Gagal mengirim sinyal. Hubungi satpam secara manual.";
+                            }
+                        },
+                        (error) => {
+                            alert("Gagal mendapatkan lokasi GPS. Pastikan GPS aktif dan browser diizinkan mengakses lokasi.");
+                            statusText.innerText = "Error GPS.";
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                    );
+                } else {
+                    alert("Browser Anda tidak mendukung fitur GPS Geolocation.");
+                    statusText.innerText = "";
+                }
+            }
+        }
+
+        // ==========================================
+        // INIT
+        // ==========================================
+        window.onload = () => {
+            checkLoginStatus();
+        };
+
+    </script>
+</body>
+</html>
